@@ -1,0 +1,550 @@
+:root{
+  --bg0:#05060a;
+  --bg1:#0b1028;
+
+  --ink: rgba(255,255,255,.92);
+  --muted: rgba(255,255,255,.70);
+
+  /* Egyptian night accents */
+  --gold: rgba(235, 190, 110, .55);
+  --aqua: rgba(120, 200, 220, .35);
+  --sand: rgba(245, 210, 120, .22);
+
+  --panel: rgba(10,12,22,.62);
+  --panel2: rgba(10,12,22,.36);
+  --border: rgba(255,255,255,.14);
+
+  --shadow: rgba(0,0,0,.55);
+  --radius: 18px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+
+body{
+  margin:0;
+  color:var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  overflow-x:hidden;
+
+  /* Egyptian night with tiled pyramid silhouettes */
+  background-image:
+    /* smaller, browner pyramid tile (first layer can be overridden via --custom-bg) */
+      var(--custom-bg, url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='64' viewBox='0 0 220 120'><polygon points='18,100 110,8 202,100' fill='%238a6240' opacity='0.9'/><polygon points='34,100 110,30 186,100' fill='%236f4a2f' opacity='0.75'/></svg>")),
+    radial-gradient(900px 650px at 18% 20%, rgba(235, 190, 110, .12), transparent 60%),
+    radial-gradient(850px 600px at 86% 26%, rgba(120, 200, 220, .10), transparent 58%),
+    radial-gradient(950px 700px at 50% 92%, rgba(245, 210, 120, .12), transparent 65%),
+    linear-gradient(180deg, var(--bg1), var(--bg0));
+  background-repeat: var(--custom-bg-repeat, repeat), no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: var(--custom-bg-size, 64px 34px), auto, auto, auto, auto;
+}
+
+/* Instructions sidebar */
+.instructions{
+  position:fixed;
+  right:14px;
+  top:120px;
+  /* widened so "Play a card" fits on one line */
+  width:240px;
+  padding:12px 14px;
+  border-radius:12px;
+  background: rgba(10,12,22,.62);
+  border: 1px solid rgba(255,255,255,.08);
+  color: var(--muted);
+  z-index:120;
+  /* Increase instruction font-size by 30% for readability */
+  font-size: calc(13px * 1.3);
+  box-shadow: 0 18px 60px rgba(0,0,0,.6);
+}
+.instructions h3{
+  margin:0 0 8px 0;
+  color: var(--ink);
+  font-size:14px;
+  letter-spacing:.08em;
+}
+.instructions ul{ margin:0 0 8px 0; padding-left:18px; }
+.instructions .hint{ margin:0; font-size:12px; color:rgba(255,255,255,.6); }
+
+@media (max-width:860px){
+  .instructions{ display:none; }
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.65;
+
+  /* Subtle stars */
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255,255,255,.30) 0 1px, transparent 2px),
+    radial-gradient(circle at 55% 18%, rgba(255,255,255,.22) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 34%, rgba(255,255,255,.18) 0 1px, transparent 2px),
+    radial-gradient(circle at 26% 64%, rgba(255,255,255,.18) 0 1px, transparent 2px),
+    radial-gradient(circle at 66% 74%, rgba(255,255,255,.16) 0 1px, transparent 2px),
+    radial-gradient(circle at 42% 48%, rgba(255,255,255,.14) 0 1px, transparent 2px);
+  filter: blur(.2px);
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.35;
+
+  /* “Distant casino lights” haze */
+  background:
+    radial-gradient(600px 320px at 12% 78%, rgba(235,190,110,.18), transparent 65%),
+    radial-gradient(520px 280px at 88% 74%, rgba(120,200,220,.14), transparent 68%),
+    radial-gradient(700px 360px at 50% 14%, rgba(245,210,120,.10), transparent 72%);
+  filter: blur(10px);
+}
+
+/* ---------- Stage layout ---------- */
+.stage{
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding: 22px 16px 56px;
+}
+
+.topLine{
+  width:min(980px, 100%);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding: 10px 6px 14px;
+}
+
+.brand{
+  font-weight:900;
+  letter-spacing:.14em;
+  font-size: 20px;
+  opacity:.95;
+}
+
+.status{
+  font-size: 13px;
+  color: var(--muted);
+  text-align:right;
+  max-width: 60ch;
+}
+
+/* ---------- Table grid ---------- */
+.table{
+  width:min(980px, 100%);
+  display:grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  gap: 18px;
+  align-items:center;
+}
+
+@media (max-width: 860px){
+  .table{
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .topLine{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .status{ text-align:left; }
+}
+
+/* ---------- Stacks ---------- */
+.stack{
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(10,12,22,.70), rgba(10,12,22,.40));
+  border-radius: var(--radius);
+  box-shadow: 0 26px 80px var(--shadow);
+  padding: 16px;
+  position:relative;
+  overflow:hidden;
+}
+
+.stack::after{
+  content:"";
+  position:absolute;
+  inset:-40px -60px auto -60px;
+  height:120px;
+  background: radial-gradient(circle at 40% 50%, rgba(255,255,255,.10), transparent 60%);
+  transform: rotate(10deg);
+  opacity:.55;
+}
+
+.stackLabel{
+  font-size: 12px;
+  letter-spacing:.16em;
+  opacity:.85;
+  font-weight:800;
+}
+
+.stackCount{
+  font-size: 44px;
+  font-weight:900;
+  margin-top: 8px;
+}
+
+.stackPuck{
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  margin-top: 12px;
+  border: 1px solid rgba(255,255,255,.18);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), rgba(255,255,255,.02)),
+    radial-gradient(circle at 70% 80%, rgba(0,0,0,.35), transparent 60%);
+  box-shadow:
+    0 18px 50px rgba(0,0,0,.45),
+    0 0 34px rgba(235,190,110,.14);
+}
+
+.stackTop{ justify-self:stretch; }
+.stackBottom{ justify-self:stretch; }
+
+/* ---------- Center card area ---------- */
+.center{
+  position:relative;
+  border-radius: calc(var(--radius) + 6px);
+  border: 1px solid rgba(255,255,255,.18);
+  background: linear-gradient(180deg, rgba(10,12,22,.74), rgba(10,12,22,.40));
+  box-shadow: 0 34px 110px rgba(0,0,0,.65);
+  padding: 18px 18px 22px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.pileGlow{
+  position:absolute;
+  inset:-40px -40px auto -40px;
+  height: 220px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(235,190,110,.20), transparent 55%),
+    radial-gradient(circle at 60% 40%, rgba(120,200,220,.16), transparent 60%),
+    radial-gradient(circle at 40% 70%, rgba(245,210,120,.12), transparent 65%);
+  filter: blur(4px);
+  opacity:.9;
+}
+
+.cardStage{
+  width: min(360px, 78vw);
+  aspect-ratio: 2.5 / 3.5;
+  border-radius: 22px;
+  display:grid;
+  place-items:center;
+  position:relative;
+  margin-top: 6px;
+}
+
+/* The SVG card itself */
+.cardSvg{
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 22px 60px rgba(0,0,0,.55));
+  transform: translateZ(0);
+}
+
+/* Center pile count */
+.centerMeta{
+  margin-top: 12px;
+  display:flex;
+  gap: 10px;
+}
+
+.metaChip{
+  font-size: 12px;
+  color: rgba(255,255,255,.82);
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(0,0,0,.26);
+  padding: 10px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- Big round buttons ---------- */
+.actionRow{
+  display:flex;
+  gap: 14px;
+  margin-top: 16px;
+  justify-content:center;
+}
+
+.actionBtn{
+  width: 142px;
+  height: 142px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,.12), rgba(255,255,255,.03)),
+    linear-gradient(180deg, rgba(0,0,0,.40), rgba(0,0,0,.22));
+  box-shadow: 0 22px 70px rgba(0,0,0,.60);
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap: 6px;
+  color: var(--ink);
+  user-select:none;
+}
+
+.actionBtn:active{
+  transform: translateY(1px) scale(.99);
+}
+
+.actionIcon{
+  font-size: 30px;
+}
+
+.actionText{
+  font-weight: 900;
+  letter-spacing: .14em;
+  font-size: 12px;
+}
+
+.playBtn{
+  box-shadow:
+    0 22px 70px rgba(0,0,0,.60),
+    0 0 44px rgba(120,200,220,.16);
+}
+
+.slapBtn{
+  box-shadow:
+    0 22px 70px rgba(0,0,0,.60),
+    0 0 44px rgba(235,190,110,.18);
+}
+
+/* ---------- Drawer (hidden left controls) ---------- */
+.drawerToggle{
+  position: fixed;
+  left: 14px;
+  top: 14px;
+  z-index: 50;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(0,0,0,.34);
+  color: var(--ink);
+  padding: 10px 12px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.drawer{
+  position: fixed;
+  left: 14px;
+  top: 14px;
+  bottom: 14px;
+  width: 290px;
+  z-index: 60;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(10,12,22,.82);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 26px 90px rgba(0,0,0,.65);
+  transform: translateX(-120%);
+  transition: transform 180ms ease;
+  overflow:hidden;
+}
+
+.drawer.open{
+  transform: translateX(0);
+}
+
+.drawerHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.drawerTitle{
+  font-weight: 900;
+  letter-spacing: .08em;
+  font-size: 12px;
+  opacity:.9;
+}
+
+.drawerClose{
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(0,0,0,.30);
+  color: var(--ink);
+  border-radius: 10px;
+  cursor:pointer;
+  padding: 8px 10px;
+}
+
+.drawerBody{
+  padding: 14px;
+  display:flex;
+  flex-direction:column;
+  gap: 14px;
+}
+
+.drawerBtn{
+  padding: 12px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(0,0,0,.30);
+  color: var(--ink);
+  cursor:pointer;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.drawerRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 12px;
+}
+
+.drawerLabel{
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  opacity:.9;
+}
+
+.drawerHint{
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Toggle switch */
+.switch{
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 28px;
+}
+.switch input{ display:none; }
+.slider{
+  position:absolute;
+  cursor:pointer;
+  inset:0;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.16);
+  transition: .2s;
+  border-radius: 999px;
+}
+.slider:before{
+  position:absolute;
+  content:"";
+  height: 22px;
+  width: 22px;
+  left: 3px;
+  top: 2px;
+  background: rgba(255,255,255,.86);
+  transition: .2s;
+  border-radius: 999px;
+}
+.switch input:checked + .slider{
+  background: rgba(235,190,110,.18);
+}
+.switch input:checked + .slider:before{
+  transform: translateX(18px);
+}
+
+/* Credits link bottom-right (subtle) */
+.creditsLink{
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  color: rgba(255,255,255,.65);
+  text-decoration: none;
+  font-size: 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(0,0,0,.28);
+  padding: 10px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+.creditsLink:hover{
+  color: rgba(255,255,255,.88);
+}
+
+/* ---------- Card transfer animation ---------- */
+.flyCard{
+  position: fixed;
+  width: 120px;
+  height: 168px;
+  pointer-events:none;
+  z-index: 80;
+  animation: fly 520ms ease-in-out forwards;
+  filter: drop-shadow(0 18px 50px rgba(0,0,0,.6));
+}
+
+@keyframes fly{
+  0%{ transform: translate(0,0) scale(1); opacity: 1; }
+  100%{ transform: translate(var(--dx), var(--dy)) scale(.72); opacity: 0.08; }
+}
+
+/* Big result overlay */
+.bigResult{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:210;
+  pointer-events:none;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  opacity:0;
+  transform: scale(.9);
+  transition: opacity .18s ease, transform .28s cubic-bezier(.2,.9,.2,1);
+  font-size: clamp(28px, 6vw, 72px);
+}
+
+/* End-game overlay */
+.endOverlay{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+  pointer-events:auto;
+}
+.endOverlay .endCard{
+  width:min(740px, 92%);
+  max-width:920px;
+  padding:36px 48px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow: 0 30px 120px rgba(0,0,0,.6);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+}
+.endOverlay .endCard.win{
+  background: linear-gradient(180deg, rgba(40,30,10,.72), rgba(20,18,10,.56));
+  border: 1px solid rgba(235,190,110,.18);
+}
+.endOverlay .endCard.lose{
+  background: linear-gradient(180deg, rgba(30,20,30,.72), rgba(18,12,16,.56));
+  border: 1px solid rgba(255,80,80,.10);
+}
+.endOverlay h1{
+  margin:0 0 14px 0;
+  font-size:64px;
+  letter-spacing:.24em;
+}
+.endOverlay .endHint{
+  margin:0;
+  font-size:18px;
+  opacity:.9;
+}
+.bigResult.show{ opacity:1; transform: scale(1); }
+.bigResult.player{ color: var(--gold); text-shadow: 0 8px 40px rgba(235,190,110,.14); }
+.bigResult.computer{ color: rgba(160,230,220,.95); text-shadow: 0 8px 40px rgba(120,200,220,.12); }
+

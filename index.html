@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Egyptian Rat Slap</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- Hidden left drawer toggle -->
+  <button id="drawerToggle" class="drawerToggle" type="button" aria-label="Open controls">☰</button>
+
+  <!-- Left drawer (hidden by default) -->
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawerHeader">
+      <div class="drawerTitle">Controls</div>
+      <button id="drawerClose" class="drawerClose" type="button" aria-label="Close controls">✕</button>
+    </div>
+
+    <div class="drawerBody">
+      <button id="restartBtn" class="drawerBtn" type="button">Restart</button>
+
+      <div class="drawerRow">
+        <label class="switch">
+          <input id="soundToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+        <div>
+          <div class="drawerLabel">Sound effects</div>
+          <div class="drawerHint">Deal, slap, win</div>
+        </div>
+      </div>
+
+      <div class="drawerRow">
+        <label class="drawerLabel" for="slapSpeed">CPU slap speed</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input id="slapSpeed" type="range" min="0.5" max="2" step="0.05" value="1.2" />
+          <div id="slapSpeedVal" class="drawerHint">1.20×</div>
+        </div>
+      </div>
+
+      <!-- Background selection removed (managed locally outside the site) -->
+
+      <div class="drawerRow">
+        <label class="drawerLabel" for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main centered game -->
+  <main class="stage">
+    <header class="topLine">
+      <div class="brand">EGYPTIAN RAT SLAP</div>
+      <div id="status" class="status">Click Play to start.</div>
+    </header>
+
+    <section class="table">
+      <!-- Computer stack -->
+      <div class="stack stackTop">
+        <div class="stackLabel">COMPUTER</div>
+        <div id="computerCount" class="stackCount">26</div>
+        <div class="stackPuck" aria-hidden="true"></div>
+      </div>
+
+      <!-- Center card + center pile indicator -->
+      <div class="center">
+        <div class="pileGlow" aria-hidden="true"></div>
+
+        <div id="cardStage" class="cardStage" aria-label="Top card in center pile">
+          <!-- JS will render the SVG card here -->
+        </div>
+
+        <div class="centerMeta">
+          <div class="metaChip">
+            Center pile: <span id="centerCount">0</span>
+          </div>
+        </div>
+
+        <div class="actionRow">
+          <button id="playBtn" class="actionBtn playBtn" type="button" aria-label="Play card">
+            <span class="actionIcon">▶</span>
+            <span class="actionText">PLAY</span>
+          </button>
+
+          <button id="slapBtn" class="actionBtn slapBtn" type="button" aria-label="Slap">
+            <span class="actionIcon">✋</span>
+            <span class="actionText">SLAP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Player stack -->
+      <div class="stack stackBottom">
+        <div class="stackLabel">YOU</div>
+        <div id="playerCount" class="stackCount">26</div>
+        <div class="stackPuck" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <aside class="instructions" aria-label="Controls">
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Space</strong>: Slap</li>
+        <li><strong>Aarow Keys</strong>: Play a card</li>
+      </ul>
+      <p class="hint">You can also use the on-screen buttons.</p>
+    </aside>
+  </main>
+
+  <!-- Credits link (bottom-right, subtle) -->
+  <a class="creditsLink" href="credits.html">Credits & licenses</a>
+
+  <script src="local-config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
+
