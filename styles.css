@@ -548,3 +548,81 @@ body::after{
 .bigResult.player{ color: var(--gold); text-shadow: 0 8px 40px rgba(235,190,110,.14); }
 .bigResult.computer{ color: rgba(160,230,220,.95); text-shadow: 0 8px 40px rgba(120,200,220,.12); }
 
+/* Incorrect slap flash (red) */
+.bigResult.incorrect{ color: rgba(255,80,80,.95); text-shadow: 0 8px 40px rgba(255,80,80,.12); }
+
+/* ---------- Mobile optimizations ---------- */
+@media (max-width: 480px) {
+  .stage{ padding: 14px 10px 80px; }
+
+  /* Make the main table single-column and center content */
+  .table{ grid-template-columns: 1fr; gap: 12px; }
+
+  /* Slightly smaller stack cards and counts */
+  .stack{ padding: 12px; }
+  .stackCount{ font-size: 36px; }
+  .stackPuck{ width: 68px; height: 68px; }
+
+  /* Reduce card stage to better fit small screens */
+  .cardStage{ width: min(280px, 86vw); aspect-ratio: 2.5 / 3.5; }
+
+  /* Make action buttons scale responsively but keep touch-friendly size */
+  .actionBtn{
+    width: clamp(84px, 24vw, 122px);
+    height: clamp(84px, 24vw, 122px);
+  }
+  .actionIcon{ font-size: clamp(22px, 5.5vw, 28px); }
+  .actionText{ font-size: 11px; }
+
+  /* On very small screens show icons only to save space */
+  @media (max-width: 360px){
+    .actionText{ display:none; }
+    .actionBtn{ width: 84px; height: 84px; }
+  }
+
+  /* Drawer should not overflow the viewport on small screens */
+  .drawer{ left:12px; top:12px; bottom:12px; width: calc(100% - 24px); max-width: 360px; }
+
+  /* Move credits link up slightly and reduce its size */
+  .creditsLink{ right:8px; bottom:8px; padding:8px 10px; font-size:11px; }
+
+  /* Make the instructions hidden earlier (already hidden at 860px) */
+  .instructions{ display:none; }
+
+  /* Larger range controls for touch */
+  input[type="range"]{ height: 36px; }
+  input[type="range"]::-webkit-slider-thumb{ height: 20px; width: 20px; }
+
+  /* End overlay size tweaks */
+  .endOverlay .endCard{ padding: 20px 20px; width: calc(100% - 32px); }
+  .endOverlay h1{ font-size: clamp(28px, 8vw, 48px); }
+}
+
+/* Medium phone adjustments */
+@media (max-width: 640px) and (min-width: 481px) {
+  .actionBtn{ width: clamp(100px, 22vw, 130px); height: clamp(100px, 22vw, 130px); }
+  .cardStage{ width: min(320px, 78vw); }
+  .drawer{ max-width: 420px; width: calc(100% - 28px); }
+}
+
+/* Drawer rules + slap counter styles */
+.drawerRules{
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,.06);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.rulesList{
+  margin:0;
+  padding-left:18px;
+  color: var(--muted);
+  font-size:13px;
+}
+.rulesList li{ margin-bottom:6px; }
+
+/* Slight visual hint when slaps are low */
+.metaChip.low{ border-color: rgba(255,80,80,.16); box-shadow: 0 8px 30px rgba(255,80,80,.04); }
+
+

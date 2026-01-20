@@ -13,6 +13,7 @@ const playerCountEl = document.getElementById("playerCount");
 const computerCountEl = document.getElementById("computerCount");
 const centerCountEl = document.getElementById("centerCount");
 const cardStageEl = document.getElementById("cardStage");
+const slapLivesEl = document.getElementById("slapLives");
 
 const playBtn = document.getElementById("playBtn");
 const slapBtn = document.getElementById("slapBtn");
@@ -40,6 +41,9 @@ let center = [];
 
 let turn = "player"; // "player" | "computer"
 let busy = false;
+
+// False-slap lives (player loses when this reaches 0)
+let slapLives = 3;
 
 // Challenge state
 let challengeActive = false;
@@ -248,6 +252,15 @@ function updateCounts() {
   centerCountEl.textContent = String(center.length);
 }
 
+function updateSlapLivesUI() {
+  if (!slapLivesEl) return;
+  slapLivesEl.textContent = String(slapLives);
+  const parent = slapLivesEl.parentElement;
+  if (parent) {
+    if (slapLives <= 1) parent.classList.add('low'); else parent.classList.remove('low');
+  }
+}
+
 function setStatus(msg) {
   statusEl.textContent = msg;
 }
@@ -368,7 +381,8 @@ function flyCardTo(targetEl) {
 // ---------- Big result flash ----------
 function flashResult(message, winner = "player", duration = 900) {
   const el = document.createElement("div");
-  el.className = `bigResult ${winner === "player" ? "player" : "computer"}`;
+  const cls = winner === "player" ? "player" : (winner === "computer" ? "computer" : "incorrect");
+  el.className = `bigResult ${cls}`;
   el.textContent = message;
   document.body.appendChild(el);
   // trigger show
@@ -609,9 +623,22 @@ function onSlap() {
   if (!isSlapValid()) {
     // incorrect slap: player loses one card to the center
     SFX.bad();
+    // show explicit incorrect slap flash + status
+    flashResult("Incorrect slap", "incorrect", 800);
+    setStatus("Incorrect slap — penalty applied.");
+    // consume one false-slap life
+    slapLives = Math.max(0, slapLives - 1);
+    updateSlapLivesUI();
+    // If player used up all false slaps, they lose the game
+    if (slapLives <= 0) {
+      setStatus("Out of slaps — you lost.");
+      showEndOverlay('lose');
+      clearSlapPending();
+      return;
+    }
     if (player.length > 0) {
       center.push(player.shift());
-      setStatus("Bad slap — you lose a card to the pile.");
+      setStatus("Incorrect slap — you lose a card to the pile.");
       updateCounts();
       // If player ran out, end the game
       if (endIfEmpty()) return;
@@ -640,6 +667,9 @@ function startGame() {
   resetChallenge();
   setCardStage(null);
   updateCounts();
+  // reset false-slap lives
+  slapLives = 3;
+  updateSlapLivesUI();
   setBusy(false);
   slapBtn.disabled = true;
   setStatus("Click Play to start.");
@@ -699,9 +729,22 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.style.setProperty('--custom-bg-size', 'cover');
   }
 
-  // Main actions
-  playBtn.addEventListener("click", onPlay);
-  slapBtn.addEventListener("click", onSlap);
+  // Main actions (click + touch for mobile)
+  function handlePlayClick(e){
+    if (e.type === 'click' && playBtn.__justTouched) { playBtn.__justTouched = false; return; }
+    onPlay();
+  }
+  function handleSlapClick(e){
+    if (e.type === 'click' && slapBtn.__justTouched) { slapBtn.__justTouched = false; return; }
+    onSlap();
+  }
+
+  playBtn.addEventListener("click", handlePlayClick);
+  slapBtn.addEventListener("click", handleSlapClick);
+
+  // touchstart gives snappier response on mobile; guard against the following click
+  playBtn.addEventListener("touchstart", (e) => { e.preventDefault(); playBtn.__justTouched = true; handlePlayClick(e); }, { passive: false });
+  slapBtn.addEventListener("touchstart", (e) => { e.preventDefault(); slapBtn.__justTouched = true; handleSlapClick(e); }, { passive: false });
 
   // Keyboard controls: Space = slap, Shift = play (ignore repeats and inputs)
   document.addEventListener("keydown", (e) => {

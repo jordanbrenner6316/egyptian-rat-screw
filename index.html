@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-F3HRKZTD0G"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-F3HRKZTD0G');
+  </script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Egyptian Rat Slap</title>
@@ -46,6 +55,14 @@
         <label class="drawerLabel" for="volume">Volume</label>
         <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7" />
       </div>
+      <div class="drawerRules">
+        <div class="drawerLabel">Rules</div>
+        <ul class="rulesList">
+          <li>Slap when two cards of the same rank are played in a row (double).</li>
+          <li>Slap when there's a sandwich: same rank separated by one card (e.g., 6, 7, 6).</li>
+        </ul>
+        <div class="drawerHint">You have <strong>3</strong> false slaps allowed. Running out loses the game.</div>
+      </div>
     </div>
   </aside>
 
@@ -75,6 +92,10 @@
         <div class="centerMeta">
           <div class="metaChip">
             Center pile: <span id="centerCount">0</span>
+          </div>
+
+          <div class="metaChip">
+            Incorrect slaps: <span id="slapLives">3</span>
           </div>
         </div>
 
